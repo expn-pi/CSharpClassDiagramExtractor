@@ -1,0 +1,18 @@
+# Ignore everything by default
+*
+
+# Let git look inside folders, so the rules below can match
+!*/
+
+# Files allowed in the repository
+!.gitignore
+!*.sln
+!*.csproj
+!*.cs
+!global.json
+!*.md
+
+# Folders never versioned, even with allowed files inside
+bin/
+obj/
+.idea/
