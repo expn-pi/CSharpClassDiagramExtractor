@@ -1,9 +1,51 @@
-﻿namespace CSharpClassDiagramExtractor;
+﻿using System;
 
-class Program
+using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
+public class Program
 {
-    static void Main(string[] args)
+    public static void Main(string[] args)
     {
-        Console.WriteLine("Hello, World!");
+        string sourceFolder = args[0];
+
+        string outputPath = args[1];
+
+        SourceReader sourceReader = new (sourceFolder);
+
+        sourceReader.Read();
+
+        CSharpCompilation compilation =
+            sourceReader.GetCompilation();
+
+        TypesCollector typesCollector = new (compilation);
+
+        typesCollector.Collect();
+
+        List<INamedTypeSymbol> types = typesCollector.GetTypes();
+
+        RelationsCollector relationsCollector = new (types);
+
+        relationsCollector.Collect();
+
+        List<Relation> relations =
+            relationsCollector.GetRelations();
+
+        MermaidWriter mermaidWriter =
+            new (types, relations, outputPath);
+
+        mermaidWriter.Write();
+
+        int typesCount = types.Count;
+
+        int relationsCount = relations.Count;
+
+        string message =
+            "Types: " + typesCount +
+            ", relations: " + relationsCount;
+
+        Console.WriteLine(message);
     }
 }
