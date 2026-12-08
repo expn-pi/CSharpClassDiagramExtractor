@@ -2,5 +2,6 @@
 {
     Generalization,
     Realization,
-    Association
+    Association,
+    Dependency
 }

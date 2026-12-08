@@ -26,7 +26,8 @@ public class Program
 
         List<INamedTypeSymbol> types = typesCollector.GetTypes();
 
-        RelationsCollector relationsCollector = new (types);
+        RelationsCollector relationsCollector =
+            new (compilation, types);
 
         relationsCollector.Collect();
 

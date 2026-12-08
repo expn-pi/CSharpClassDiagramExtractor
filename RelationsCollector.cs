@@ -4,17 +4,30 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 public class RelationsCollector
 {
+    private CSharpCompilation _compilation;
+
     private List<INamedTypeSymbol> _types;
 
     private HashSet<INamedTypeSymbol> _projectTypes;
 
     private List<Relation> _relations;
 
-    public RelationsCollector(List<INamedTypeSymbol> types)
+    private HashSet<INamedTypeSymbol> _typeTargets;
+
+    private SyntaxNode _declaration;
+
+    public RelationsCollector(
+        CSharpCompilation compilation,
+        List<INamedTypeSymbol> types
+    )
     {
+        this._compilation = compilation;
+
         this._types = types;
     }
 
@@ -27,9 +40,14 @@ public class RelationsCollector
 
         foreach (INamedTypeSymbol type in this._types)
         {
+            this._typeTargets =
+                new (SymbolEqualityComparer.Default);
+
             this._collectInheritance(type);
 
             this._collectAssociations(type);
+
+            this._collectDependencies(type);
         }
     }
 
@@ -39,6 +57,8 @@ public class RelationsCollector
 
         return relations;
     }
+
+    // Inheritance
 
     private void _collectInheritance(INamedTypeSymbol type)
     {
@@ -100,6 +120,8 @@ public class RelationsCollector
                 new (source, targetDefinition, relationType);
 
             this._relations.Add(relation);
+
+            this._typeTargets.Add(targetDefinition);
         }
     }
 
@@ -140,6 +162,8 @@ public class RelationsCollector
                 new (type, target, RelationTypeEnum.Association);
 
             this._relations.Add(relation);
+
+            this._typeTargets.Add(target);
         }
     }
 
@@ -193,6 +217,102 @@ public class RelationsCollector
         foreach (ITypeSymbol typeArgument in typeArguments)
         {
             this._collectTypeTargets(typeArgument, targets);
+        }
+    }
+
+    // Dependencies
+
+    private void _collectDependencies(INamedTypeSymbol type)
+    {
+        HashSet<INamedTypeSymbol> targets =
+            new (SymbolEqualityComparer.Default);
+
+        ImmutableArray<SyntaxReference> references =
+            type.DeclaringSyntaxReferences;
+
+        foreach (SyntaxReference reference in references)
+        {
+            SyntaxNode declaration = reference.GetSyntax();
+
+            this._collectDeclarationTargets(declaration, targets);
+        }
+
+        targets.Remove(type);
+
+        targets.ExceptWith(this._typeTargets);
+
+        List<INamedTypeSymbol> sortedTargets = new (targets);
+
+        Comparison<INamedTypeSymbol> comparison =
+            AuxSymbols.CompareTypes;
+
+        sortedTargets.Sort(comparison);
+
+        foreach (INamedTypeSymbol target in sortedTargets)
+        {
+            Relation relation =
+                new (type, target, RelationTypeEnum.Dependency);
+
+            this._relations.Add(relation);
+        }
+    }
+
+    private void _collectDeclarationTargets(
+        SyntaxNode declaration, HashSet<INamedTypeSymbol> targets
+    )
+    {
+        SyntaxTree syntaxTree = declaration.SyntaxTree;
+
+        SemanticModel semanticModel =
+            this._compilation.GetSemanticModel(syntaxTree);
+
+        this._declaration = declaration;
+
+        Func<SyntaxNode, bool> descendIntoChildren =
+            this._isOwnNode;
+
+        IEnumerable<SyntaxNode> nodes =
+            declaration.DescendantNodes(descendIntoChildren);
+
+        foreach (SyntaxNode node in nodes)
+        {
+            bool isName = node is SimpleNameSyntax;
+
+            if (isName)
+            {
+                this._collectNameTarget(
+                    node, semanticModel, targets
+                );
+            }
+        }
+    }
+
+    private bool _isOwnNode(SyntaxNode node)
+    {
+        bool isDeclaration = node == this._declaration;
+
+        bool isTypeDeclaration =
+            node is BaseTypeDeclarationSyntax;
+
+        return isDeclaration || !isTypeDeclaration;
+    }
+
+    private void _collectNameTarget(
+        SyntaxNode node, SemanticModel semanticModel,
+        HashSet<INamedTypeSymbol> targets
+    )
+    {
+        SymbolInfo symbolInfo = semanticModel.GetSymbolInfo(node);
+
+        ISymbol symbol = symbolInfo.Symbol;
+
+        INamedTypeSymbol namedType = symbol as INamedTypeSymbol;
+
+        bool isNamedType = namedType != null;
+
+        if (isNamedType)
+        {
+            this._collectNamedTypeTargets(namedType, targets);
         }
     }
 }

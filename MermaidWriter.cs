@@ -98,6 +98,10 @@ public class MermaidWriter
 
                 return "-->";
 
+            case RelationTypeEnum.Dependency:
+
+                return "..>";
+
             default:
 
                 string message = "Relation type not found";
