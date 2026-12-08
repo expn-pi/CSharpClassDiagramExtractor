@@ -9,17 +9,26 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 public class RelationsCollector
 {
+    #region Attributes
+
     private CSharpCompilation _compilation;
 
     private List<INamedTypeSymbol> _types;
 
     private HashSet<INamedTypeSymbol> _projectTypes;
 
+    private Dictionary<string, INamedTypeSymbol>
+        _projectTypesByName;
+
     private List<Relation> _relations;
 
     private HashSet<INamedTypeSymbol> _typeTargets;
 
     private SyntaxNode _declaration;
+
+    #endregion
+
+    #region PublicMethods
 
     public RelationsCollector(
         CSharpCompilation compilation,
@@ -35,6 +44,8 @@ public class RelationsCollector
     {
         this._projectTypes =
             new (this._types, SymbolEqualityComparer.Default);
+
+        this._mapTypesByName();
 
         this._relations = new ();
 
@@ -56,6 +67,24 @@ public class RelationsCollector
         List<Relation> relations = new (this._relations);
 
         return relations;
+    }
+
+    #endregion
+
+    #region PrivateMethods
+
+    // Project types
+
+    private void _mapTypesByName()
+    {
+        this._projectTypesByName = new ();
+
+        foreach (INamedTypeSymbol type in this._types)
+        {
+            string typeName = type.Name;
+
+            this._projectTypesByName[typeName] = type;
+        }
     }
 
     // Inheritance
@@ -285,6 +314,14 @@ public class RelationsCollector
                 );
             }
         }
+
+        IEnumerable<SyntaxTrivia> triviaList =
+            declaration.DescendantTrivia(descendIntoChildren);
+
+        foreach (SyntaxTrivia trivia in triviaList)
+        {
+            this._collectTriviaTargets(trivia, targets);
+        }
     }
 
     private bool _isOwnNode(SyntaxNode node)
@@ -315,4 +352,53 @@ public class RelationsCollector
             this._collectNamedTypeTargets(namedType, targets);
         }
     }
+
+    // Inactive preprocessor branches
+
+    private void _collectTriviaTargets(
+        SyntaxTrivia trivia, HashSet<INamedTypeSymbol> targets
+    )
+    {
+        SyntaxKind triviaKind = trivia.Kind();
+
+        bool isDisabledText =
+            triviaKind == SyntaxKind.DisabledTextTrivia;
+
+        if (isDisabledText)
+        {
+            string text = trivia.ToString();
+
+            IEnumerable<SyntaxToken> tokens =
+                SyntaxFactory.ParseTokens(text);
+
+            foreach (SyntaxToken token in tokens)
+            {
+                this._collectTokenTarget(token, targets);
+            }
+        }
+    }
+
+    private void _collectTokenTarget(
+        SyntaxToken token, HashSet<INamedTypeSymbol> targets
+    )
+    {
+        SyntaxKind tokenKind = token.Kind();
+
+        bool isIdentifier = tokenKind == SyntaxKind.IdentifierToken;
+
+        string name = token.ValueText;
+
+        bool isProjectTypeName =
+            isIdentifier &&
+            this._projectTypesByName.ContainsKey(name);
+
+        if (isProjectTypeName)
+        {
+            INamedTypeSymbol type = this._projectTypesByName[name];
+
+            targets.Add(type);
+        }
+    }
+
+    #endregion
 }
