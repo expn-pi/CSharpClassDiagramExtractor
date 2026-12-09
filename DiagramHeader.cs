@@ -21,10 +21,6 @@ public class DiagramHeader
 
         this._lines.Add(titleLine);
 
-        string sourceLine = "Source: " + this._sourceFolder;
-
-        this._lines.Add(sourceLine);
-
         string commitLine = this._getCommitLine();
 
         this._lines.Add(commitLine);
