@@ -93,9 +93,9 @@ public class RelationsCollector
     {
         INamedTypeSymbol baseType = type.BaseType;
 
-        bool hasBaseType = baseType != null;
+        bool isNotNull = baseType != null;
 
-        if (hasBaseType)
+        if (isNotNull)
         {
             this._addRelation(
                 type, baseType, RelationTypeEnum.Generalization

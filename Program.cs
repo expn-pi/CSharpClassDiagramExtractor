@@ -34,8 +34,14 @@ public class Program
         List<Relation> relations =
             relationsCollector.GetRelations();
 
+        DiagramHeader diagramHeader = new (sourceFolder);
+
+        diagramHeader.Build();
+
+        List<string> headerLines = diagramHeader.GetLines();
+
         MermaidWriter mermaidWriter =
-            new (types, relations, outputPath);
+            new (headerLines, types, relations, outputPath);
 
         mermaidWriter.Write();
 

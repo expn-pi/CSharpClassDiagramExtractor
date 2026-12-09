@@ -10,6 +10,10 @@ public class MermaidWriter
 {
     private const string INDENT = "    ";
 
+    private const string COMMENT = "%% ";
+
+    private List<string> _headerLines;
+
     private List<INamedTypeSymbol> _types;
 
     private List<Relation> _relations;
@@ -17,10 +21,12 @@ public class MermaidWriter
     private string _outputPath;
 
     public MermaidWriter(
-        List<INamedTypeSymbol> types, List<Relation> relations,
-        string outputPath
+        List<string> headerLines, List<INamedTypeSymbol> types,
+        List<Relation> relations, string outputPath
     )
     {
+        this._headerLines = headerLines;
+
         this._types = types;
 
         this._relations = relations;
@@ -31,6 +37,8 @@ public class MermaidWriter
     public void Write()
     {
         StringBuilder builder = new ();
+
+        this._appendHeader(builder);
 
         builder.AppendLine("classDiagram");
 
@@ -43,6 +51,16 @@ public class MermaidWriter
         string text = builder.ToString();
 
         File.WriteAllText(this._outputPath, text);
+    }
+
+    private void _appendHeader(StringBuilder builder)
+    {
+        foreach (string headerLine in this._headerLines)
+        {
+            string line = MermaidWriter.COMMENT + headerLine;
+
+            builder.AppendLine(line);
+        }
     }
 
     private void _appendTypes(StringBuilder builder)
