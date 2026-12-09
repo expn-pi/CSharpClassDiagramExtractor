@@ -26,8 +26,8 @@ public class DiagramHeader
         this._lines.Add(commitLine);
 
         string shownLine =
-            "Shown: classes and interfaces, with only the " +
-            "strongest relation between each pair";
+            "Shown: classes and interfaces, with dependencies " +
+            "only between classes with no other relation";
 
         this._lines.Add(shownLine);
 

@@ -12,10 +12,12 @@ Facts, unless marked:
 
 ## How to run
 
-Facts:
+Facts, unless marked:
 - In Rider, with two program arguments (Run > Edit Configurations > Program arguments): the folder of the code and the path of the output file, as in `<source folder> <output file>`.
 - The console shows the number of types and of relations.
-- Claude cannot run the tool yet (see Pending).
+- Claude runs the tool in the Linux VM it reaches through the bridge, where the author's folders are (decision). The .NET 10 SDK is installed in the session's folder, from `builds.dotnet.microsoft.com`, and the packages come from `api.nuget.org`. Both sites are allowed in the author's account, in Configurações > Recursos > Sites permitidos. The session's folder starts empty in each conversation, so the SDK is installed again each time.
+- Claude builds a copy of the code in the session's folder, so that Rider's `bin` and `obj` stay untouched (decision).
+- When the tool reads a git repository in the author's folders, Claude runs it with `GIT_OPTIONAL_LOCKS=0`, so that `git status` does not try to write the index, which needs the delete permission (decision; see Git).
 
 ## The diagram
 
@@ -26,7 +28,7 @@ Decisions:
   - realization: a class implementing an interface;
   - association: a field;
   - dependency: a local variable, a parameter, a created object, a static call or a return type.
-- Between two classes, only the strongest relation is drawn.
+- A dependency is drawn only between two classes with no other relation, since the other relations imply it. A generalization or realization is drawn together with an association, since neither implies the other, as in the Composite pattern.
 - Associations look inside arrays and generic arguments (`List<Foo>`, `Dictionary<string, Foo>`, `UnityEvent<Foo>`).
 - Dependencies come from every name of a class of the project written in the code of a class, resolved by Roslyn.
 - In the inactive preprocessor branches, which Roslyn does not compile, the names of classes are found in the text, and become dependencies. This keeps the factories by platform connected to their implementations.
@@ -150,7 +152,6 @@ Decisions, unless marked:
 
 ## Pending
 
-- Claude running the tool (postponed). Claude's environments have no .NET, and Microsoft's download sites are blocked by the network rules of the author's account (fact). Hypothesis: on the Pro plan, the list of allowed domains is fixed. Alternatives: computer use, with Claude operating Rider; or building also for .NET 8, available in Ubuntu's repositories, but out of support since November 2026.
 - Test whether Rider adds an indicator after a collapsed method, to confirm the column limit of method declarations (see Code style).
 
 ## Maintaining this file
