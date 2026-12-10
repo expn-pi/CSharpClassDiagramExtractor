@@ -15,9 +15,10 @@ Facts, unless marked:
 Facts, unless marked:
 - In Rider, with two program arguments (Run > Edit Configurations > Program arguments): the folder of the code and the path of the output file, as in `<source folder> <output file>`.
 - The console shows the number of types and of relations.
-- Claude runs the tool in the Linux VM it reaches through the bridge, where the author's folders are (decision). The .NET 10 SDK is installed in the session's folder, from `builds.dotnet.microsoft.com`, and the packages come from `api.nuget.org`. Both sites are allowed in the author's account, in Configurações > Recursos > Sites permitidos. The session's folder starts empty in each conversation, so the SDK is installed again each time.
-- Claude builds a copy of the code in the session's folder, so that Rider's `bin` and `obj` stay untouched (decision).
-- When the tool reads a git repository in the author's folders, Claude runs it with `GIT_OPTIONAL_LOCKS=0`, so that `git status` does not try to write the index, which needs the delete permission (decision; see Git).
+- Claude runs the tool in its cloud environment, on its copy of the repository (decision). Since that environment starts empty in each conversation, the .NET 10 SDK is installed again each time, from `builds.dotnet.microsoft.com`, and the packages come from `api.nuget.org`. Both sites are allowed in the author's account, in Configurações > Recursos > Sites permitidos. The permission also covers the Linux VM of the bridge.
+- To test, Claude runs the tool on the C# code of other projects. That code is only data to be processed: this project's job is to generate simplified Mermaid diagrams, not to suggest changes to it (decision).
+- The default is the repository `expn-pi/PANTHEONClient`, on GitHub. PANTHEON, larger and more complex, exists only on the author's computer (fact): to use it, the author connects its folder to the conversation, and Claude copies the `.cs` files to the cloud. Other public projects on GitHub, of the author or of other people, also serve (decision).
+- In local work, Claude runs the tool in the Linux VM of the bridge. It builds a copy of the code in the session's folder, so that Rider's `bin` and `obj` stay untouched. When the tool reads a git repository in the author's folders, Claude runs it with `GIT_OPTIONAL_LOCKS=0`, so that `git status` does not try to write the index, which would need the delete permission (decision; see Git).
 
 ## The diagram
 
@@ -79,9 +80,11 @@ Decisions, unless marked:
 - Edit files, or run git commands that change the repository, only with the author's permission, given in the same message. Claude may ask for that permission when it saves a lot of work.
 - Change only what the task asks for. When Claude finds names with typos, it points them out and asks before fixing them.
 - Keep the author's line breaks: never join lines he broke, even when the result would fit. He breaks lines so that he does not scroll sideways. New code is broken in the same way (see Code style).
-- Line endings: when editing a file, keep the ones it already has, without mixing CRLF and LF in the same file. New files get CRLF (see Git).
-- The project is reached through the bridge to the author's computer, and Claude works directly in his folder (fact). Deleting files requires a permission, asked for once per conversation; git also needs it to delete its own `index.lock`.
-- Claude may commit, with the author's permission, his small changes included (see Git). The author pushes, through TortoiseGit, since Claude's environment has no access to his GitHub account (fact).
+- Line endings: when editing a file, keep the ones it already has, without mixing CRLF and LF in the same file. New files get CRLF in the author's folder, and LF in Claude's copy (see Git).
+- Claude works on its own copy of the repository, in Claude's cloud environment, and delivers each task through a pull request. The pull request comes from a branch of its own (`claude/<task>`), created from GitHub's `main`. The author reviews and merges it on GitHub, and brings the change to his folder with a Pull in TortoiseGit.
+- Local work, in the author's folder, happens only when he is working locally and asks for help. That work is finished, committed and pushed before Claude goes back to pull requests. The author commits and pushes it, unless he asks Claude to.
+- In the author's folder, deleting files requires a permission, asked for once per conversation; git also needs it to delete its own `index.lock`.
+- Claude may commit, with the author's permission, his small changes included (see Git). Claude can push only from its copy in the cloud, so a commit made in the author's folder has to be carried there first (fact).
 - Documentation changes (this file) are made at the end of the conversation, or of a longer stretch of work, since decisions often change along the way. Before writing, Claude shows the Portuguese translation of what it will change.
 - A task may take several conversations, and while it is being tested it can leave temporary files and changes behind (test outputs, copies, adjustments made while testing). They are not a subject for the conversation: Claude does not point them out or suggest committing, reverting, deleting or documenting them, since they are cleaned up at the end of the task. New files of this kind stay out of Claude's commits, with no mention. When the task really seems finished, Claude suggests a cleanup step, as an exception to not proposing next steps.
 
@@ -143,12 +146,13 @@ Decisions, unless marked:
 
 Decisions, unless marked:
 - `.gitignore` is a whitelist: everything is ignored, except the kinds of file it lists (`.gitignore`, `.sln`, `.csproj`, `.cs`, `global.json` and `.md`). `bin/`, `obj/` and `.idea/` are never versioned, even with allowed files inside. A new kind of file is versioned only through a new rule.
-- Line endings: in the repository, text files have LF; on disk, CRLF. The git that Claude uses runs in a Linux VM, through the bridge, and does not read Git for Windows' configuration (fact), so `core.autocrlf=true` is in the repository's configuration, and both gits see the files the same way. The C# files are UTF-8 with BOM, as Rider creates them (fact).
+- Line endings: in the repository and in Claude's copy, text files have LF; in the author's folder, CRLF. In local work, the git that Claude uses runs in a Linux VM, through the bridge, and does not read Git for Windows' configuration (fact), so `core.autocrlf=true` is in the configuration of the author's copy, and both gits see the files the same way. The C# files are UTF-8 with BOM, as Rider creates them (fact).
 - The repository's configuration also has the author's name and e-mail. So the author is the author of every commit, and Claude appears in the `Co-Authored-By` line at the end of its messages, with the `Claude-Session` line, both asked for by the Claude app.
-- Claude commits only with the author's permission. When asking for it, Claude shows the commit message and lists the files, pointing out any it would rather leave out, and why. A commit takes everything changed, the author's small changes included, except the new temporary files of a task in progress.
-- Commands that change the index (`git add`, `git commit`, `git rm --cached`, `git mv`) need the delete permission on the folder, because git deletes its own `index.lock` (fact).
+- Claude commits, or opens a pull request, only with the author's permission. When asking for it, Claude shows the commit message, or the pull request's title and description, and lists the files, pointing out any it would rather leave out, and why. A commit takes everything changed, the author's small changes included, except the new temporary files of a task in progress.
+- In the author's folder, commands that change the index (`git add`, `git commit`, `git rm --cached`, `git mv`) need the delete permission on the folder, because git deletes its own `index.lock` (fact).
 - In TortoiseGit's commit dialog, new files appear as "unversioned" and usually come unchecked. Check that they are checked (fact).
 - Commit messages are in English. Title: one sentence in the passive voice, with the main change. Body: items with hyphens, where the number of hyphens indicates the level (`-`, `--`, `---`), by class, with the role of each new class and the changes in the existing ones. No pending lists in commit messages; they go in Pending.
+- The title and the description of pull requests follow the rules of the commit messages. The description ends with the lines asked for by the Claude app.
 
 ## Pending
 
