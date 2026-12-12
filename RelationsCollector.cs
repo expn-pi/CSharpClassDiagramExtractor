@@ -6,6 +6,7 @@ using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 
 public class RelationsCollector
 {
@@ -315,13 +316,22 @@ public class RelationsCollector
             }
         }
 
+        TextSpan declarationSpan = declaration.Span;
+
         IEnumerable<SyntaxTrivia> triviaList =
-            declaration.DescendantTrivia(descendIntoChildren);
+            declaration.
+                DescendantTrivia(
+                    declarationSpan, descendIntoChildren
+                );
 
         foreach (SyntaxTrivia trivia in triviaList)
         {
             this._collectTriviaTargets(trivia, targets);
         }
+
+        this._collectNestedTypesTriviaTargets(
+            declaration, targets
+        );
     }
 
     private bool _isOwnNode(SyntaxNode node)
@@ -354,6 +364,31 @@ public class RelationsCollector
     }
 
     // Inactive preprocessor branches
+
+    private void _collectNestedTypesTriviaTargets(
+        SyntaxNode declaration, HashSet<INamedTypeSymbol> targets
+    )
+    {
+        IEnumerable<SyntaxNode> childNodes =
+            declaration.ChildNodes();
+
+        foreach (SyntaxNode childNode in childNodes)
+        {
+            bool isNestedType =
+                childNode is BaseTypeDeclarationSyntax;
+
+            if (isNestedType)
+            {
+                SyntaxTriviaList leadingTrivia =
+                    childNode.GetLeadingTrivia();
+
+                foreach (SyntaxTrivia trivia in leadingTrivia)
+                {
+                    this._collectTriviaTargets(trivia, targets);
+                }
+            }
+        }
+    }
 
     private void _collectTriviaTargets(
         SyntaxTrivia trivia, HashSet<INamedTypeSymbol> targets
