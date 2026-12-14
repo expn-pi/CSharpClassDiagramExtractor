@@ -11,6 +11,7 @@
 !*.cs
 !global.json
 !*.md
+!images/*.png
 
 # Folders never versioned, even with allowed files inside
 bin/
