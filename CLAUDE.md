@@ -30,7 +30,7 @@ Decisions:
 - A dependency is drawn only between two classes with no other relation, since the other relations imply it. A generalization or realization is drawn together with an association, since neither implies the other, as in the Composite pattern.
 - Associations look inside arrays and generic arguments (`List<Foo>`, `Dictionary<string, Foo>`, `UnityEvent<Foo>`).
 - Dependencies come from every name of a class of the project written in the code of a class, resolved by Roslyn.
-- In the inactive preprocessor branches, which Roslyn does not compile, the names of classes are found in the text, and become dependencies. This keeps the factories by platform connected to their implementations.
+- In the inactive preprocessor branches, which Roslyn does not compile, the names of classes are found in the text, and become dependencies of the class in which the branch is written. A branch outside any class is ignored. This keeps the factories by platform connected to their implementations.
 - Arrows to a generic class point to its definition, and the names are written without the type parameters. Nested classes are written without the name of the class that contains them.
 - The file starts with a comment with the commit of the code read, a warning when its `.cs` files have uncommitted changes, and the limitations of the tool.
 - Types and relations are sorted, so that two versions of the file can be compared as text.
@@ -118,8 +118,8 @@ Decisions, unless marked:
 - `this.` on every member access; static members go through the class name.
 - A leading `_` on every private or protected member: fields and methods are in `_camelCase` (`_types`, `_collectInheritance`). Constants are in `UPPER_SNAKE_CASE`. Classes, public methods and enumerators are in `PascalCase`.
 - Vertical code: it grows downward, not sideways.
-  - Lines stay within 68 columns, counting a tab as 4, where Rider's visual guide is. Method declarations stay within 65 columns, as in the author's other projects, where the IDE adds an indicator after a collapsed method; whether Rider does the same is still to be tested (hypothesis).
-  - When a line must be broken, the last line stays whole if possible: that is the point of breaking as early as possible. Before the last line, the breaks go in every suitable place: after the `=` of an assignment; in access paths, with the `.` at the end of the line, up to the called method; and after the `(` of a call or signature. In a call, the break at the `.` comes before the break at the `(`, whether the `.` follows an object or a static class. There is never a break after `this.`.
+  - Lines stay within 67 columns, counting a tab as 4, since longer lines make Rider scroll sideways on the author's screen. The line that ends a method's declaration stays within 63 columns, since Rider shows three dots after it when the method is collapsed: 63 was tested, and the exact limit is between 63 and 66 (fact).
+  - A line is broken only as much as needed for its last line to stay whole. The breaks come in this order: first after the `=` of an assignment, which separates the variable from the calculation of its value; then in access paths, with the `.` at the end of the line, up to the called method, whether the `.` follows an object or a static class; and last after the `(` of a call or signature. There is never a break after `this.`.
   - Arguments and parameters go grouped, as many as fit in each line, or one per line when that makes something complicated easier to read; the same goes for the parts of a broken string concatenation.
   - When a method declaration does not fit in one line and its return type is not `void`, the first break may come after the return type, if the name and the parameters fit together in the next line.
   - No inline conditionals (one-line `if`, ternary operator) or several statements per line. Braces on every `if` and `else`.
@@ -128,8 +128,10 @@ Decisions, unless marked:
   - When an `if` returns and the other outcome is also a return, that return goes in an `else`, not after the `if`.
   - Object constructions and calls go into named temporaries before being passed as arguments; simple literals may go directly.
   - Each line is extremely simple to understand, with as few indirections and embedded operations as possible. A member access or an array element goes into a temporary before going into a calculation or an index; the result of a call goes into a temporary before being assigned to an array element; and an array element gets no compound operator, such as `+=`: its current value goes into a temporary, the calculation into another line, and the assignment into one more.
+  - A value read from a member in every iteration of a loop, such as a constant, goes into a local variable before the loop, which reduces the indirection.
   - The spacing and the breaks in the header of a `for` are free.
-- Strings are joined with `+`, with no interpolation (`$"..."`). The type is explicit in the declaration of variables and fields, with no `var`, and implicit in the instantiation, with `new ()`, whenever possible. Arrays keep the type, since `new ()` does not create arrays.
+- Strings are joined with `+`, with no interpolation (`$"..."`). The type is explicit in the declaration of variables and fields, with no `var`, and implicit in the instantiation, with `new ()`, whenever possible. Arrays are created with collection expressions, as in `MetadataReference[] references = [coreReference];`.
+- Only the `using` directives that the code needs are written: those that the SDK's implicit usings already include are left out. They are divided by base library, with a blank line between the groups, and sorted from the shortest to the longest within each group.
 - Indentation may mix tabs and spaces, as the IDEs leave it; do not convert it.
 - Few comments. Section comments group the methods by subject (`// Associations`).
 - One class per file, with the same name. Enumerators and structs go in files apart from the classes, never inside them; they may share a file with each other.
@@ -154,7 +156,13 @@ Decisions, unless marked:
 
 ## Pending
 
-- Test whether Rider adds an indicator after a collapsed method, to confirm the column limit of method declarations (see Code style).
+- Next tasks, in this order:
+  - the author's class diagram in Visual Paradigm, made from the Mermaid diagram of the tool's own code, with Claude's help;
+  - refactorings, starting from the author's opinion on the diagrams, which are updated together with the code;
+  - the rest of `README.md`, with what the diagram shows and its limitations, and a license;
+  - the review of sensitive data and the publication of the repository;
+  - checking, from another Claude project of the author, that the instructions of `README.md` work.
+- Inactive preprocessor branches outside classes are ignored, so two versions of the same class, one of them in an inactive branch (`#if`/`#else`), lose the dependencies of the inactive version. Handling this case would require reading the text of each inactive version as code, which other `#if` directives inside it may split.
 
 ## Maintaining this file
 
