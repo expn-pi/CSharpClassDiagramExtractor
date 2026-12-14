@@ -145,7 +145,7 @@ Decisions, unless marked:
 ## Git
 
 Decisions, unless marked:
-- `.gitignore` is a whitelist: everything is ignored, except the kinds of file it lists (`.gitignore`, `.sln`, `.csproj`, `.cs`, `global.json` and `.md`). `bin/`, `obj/` and `.idea/` are never versioned, even with allowed files inside. A new kind of file is versioned only through a new rule.
+- `.gitignore` is a whitelist: everything is ignored, except the kinds of file it lists (`.gitignore`, `.sln`, `.csproj`, `.cs`, `global.json`, `.md` and the `.png` images of the `images` folder). `bin/`, `obj/` and `.idea/` are never versioned, even with allowed files inside. A new kind of file is versioned only through a new rule.
 - Line endings: in the repository and in Claude's copy, text files have LF; in the author's folder, CRLF. In local work, the git that Claude uses runs in a Linux VM, through the bridge, and does not read Git for Windows' configuration (fact), so `core.autocrlf=true` is in the configuration of the author's copy, and both gits see the files the same way. The C# files are UTF-8 with BOM, as Rider creates them (fact).
 - The repository's configuration also has the author's name and e-mail. So the author is the author of every commit, and Claude appears in the `Co-Authored-By` line at the end of its messages, with the `Claude-Session` line, both asked for by the Claude app.
 - Claude commits, or opens a pull request, only with the author's permission. When asking for it, Claude shows the commit message, or the pull request's title and description, and lists the files, pointing out any it would rather leave out, and why. A commit takes everything changed, the author's small changes included, except the new temporary files of a task in progress.
@@ -157,7 +157,6 @@ Decisions, unless marked:
 ## Pending
 
 - Next tasks, in this order:
-  - the author's class diagram in Visual Paradigm, made from the Mermaid diagram of the tool's own code, with Claude's help;
   - refactorings, starting from the author's opinion on the diagrams, which are updated together with the code;
   - the rest of `README.md`, with what the diagram shows and its limitations, and a license;
   - the review of sensitive data and the publication of the repository;
