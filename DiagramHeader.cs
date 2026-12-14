@@ -77,6 +77,12 @@ public class DiagramHeader
 
         this._lines.Add(inactiveCodeLine);
 
+        string outsideClassesLine =
+            "- inactive preprocessor branches outside classes " +
+            "are ignored";
+
+        this._lines.Add(outsideClassesLine);
+
         string implicitTypesLine =
             "- dependencies written only through var or " +
             "using static are not caught";
