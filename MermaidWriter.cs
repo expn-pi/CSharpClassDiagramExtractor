@@ -1,8 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Text;
-
-using System.Collections.Generic;
+﻿using System.Text;
 
 using Microsoft.CodeAnalysis;
 
@@ -55,9 +51,11 @@ public class MermaidWriter
 
     private void _appendHeader(StringBuilder builder)
     {
+        string comment = MermaidWriter.COMMENT;
+        
         foreach (string headerLine in this._headerLines)
         {
-            string line = MermaidWriter.COMMENT + headerLine;
+            string line = comment + headerLine;
 
             builder.AppendLine(line);
         }
@@ -65,12 +63,13 @@ public class MermaidWriter
 
     private void _appendTypes(StringBuilder builder)
     {
+        string indent = MermaidWriter.INDENT;
+        
         foreach (INamedTypeSymbol type in this._types)
         {
             string typeName = type.Name;
 
-            string line =
-                MermaidWriter.INDENT + "class " + typeName;
+            string line = indent + "class " + typeName;
 
             builder.AppendLine(line);
         }
@@ -78,6 +77,8 @@ public class MermaidWriter
 
     private void _appendRelations(StringBuilder builder)
     {
+        string indent = MermaidWriter.INDENT;
+
         foreach (Relation relation in this._relations)
         {
             INamedTypeSymbol source = relation.Source;
@@ -93,7 +94,7 @@ public class MermaidWriter
             string arrow = this._getArrow(relationType);
 
             string line =
-                MermaidWriter.INDENT +
+                indent +
                 sourceName + " " + arrow + " " + targetName;
 
             builder.AppendLine(line);

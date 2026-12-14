@@ -1,8 +1,4 @@
-﻿using System;
-using System.IO;
-using System.Reflection;
-
-using System.Collections.Generic;
+﻿using System.Reflection;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -27,8 +23,7 @@ public class SourceReader
         MetadataReference coreReference =
             this._getCoreReference();
 
-        MetadataReference[] references =
-            new MetadataReference[] { coreReference };
+        MetadataReference[] references = [coreReference];
 
         CSharpCompilationOptions options =
             new (OutputKind.DynamicallyLinkedLibrary);
@@ -66,8 +61,7 @@ public class SourceReader
             string text = File.ReadAllText(filePath);
 
             SyntaxTree syntaxTree =
-                CSharpSyntaxTree.
-                    ParseText(text, null, filePath);
+                CSharpSyntaxTree.ParseText(text, null, filePath);
 
             syntaxTrees.Add(syntaxTree);
         }

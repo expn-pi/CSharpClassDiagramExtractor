@@ -1,8 +1,4 @@
-﻿using System;
-
-using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -50,8 +46,7 @@ public class TypesCollector
 
         SyntaxNode root = syntaxTree.GetRoot();
 
-        IEnumerable<SyntaxNode> nodes =
-            root.DescendantNodes();
+        IEnumerable<SyntaxNode> nodes = root.DescendantNodes();
 
         foreach (SyntaxNode node in nodes)
         {

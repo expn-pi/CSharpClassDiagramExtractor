@@ -1,12 +1,9 @@
-﻿using System;
-
-using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 public class RelationsCollector
 {
@@ -32,8 +29,7 @@ public class RelationsCollector
     #region PublicMethods
 
     public RelationsCollector(
-        CSharpCompilation compilation,
-        List<INamedTypeSymbol> types
+        CSharpCompilation compilation, List<INamedTypeSymbol> types
     )
     {
         this._compilation = compilation;
@@ -117,9 +113,8 @@ public class RelationsCollector
         }
     }
 
-    private RelationTypeEnum _getInterfaceRelationType(
-        INamedTypeSymbol type
-    )
+    private RelationTypeEnum
+        _getInterfaceRelationType(INamedTypeSymbol type)
     {
         bool isInterface = type.TypeKind == TypeKind.Interface;
 
@@ -160,6 +155,22 @@ public class RelationsCollector
     private void _collectAssociations(INamedTypeSymbol type)
     {
         HashSet<INamedTypeSymbol> targets =
+            this._getFieldTargets(type);
+
+        List<INamedTypeSymbol> sortedTargets = new (targets);
+
+        Comparison<INamedTypeSymbol> comparison =
+            AuxSymbols.CompareTypes;
+
+        sortedTargets.Sort(comparison);
+
+        this._addAssociations(type, sortedTargets);
+    }
+
+    private HashSet<INamedTypeSymbol>
+        _getFieldTargets(INamedTypeSymbol type)
+    {
+        HashSet<INamedTypeSymbol> targets =
             new (SymbolEqualityComparer.Default);
 
         ImmutableArray<ISymbol> members = type.GetMembers();
@@ -179,24 +190,9 @@ public class RelationsCollector
             }
         }
 
-        List<INamedTypeSymbol> sortedTargets = new (targets);
-
-        Comparison<INamedTypeSymbol> comparison =
-            AuxSymbols.CompareTypes;
-
-        sortedTargets.Sort(comparison);
-
-        foreach (INamedTypeSymbol target in sortedTargets)
-        {
-            Relation relation =
-                new (type, target, RelationTypeEnum.Association);
-
-            this._relations.Add(relation);
-
-            this._typeTargets.Add(target);
-        }
+        return targets;
     }
-
+    
     private void _collectTypeTargets(
         ITypeSymbol typeSymbol, HashSet<INamedTypeSymbol> targets
     )
@@ -250,6 +246,18 @@ public class RelationsCollector
         }
     }
 
+    private void _addAssociations(
+        INamedTypeSymbol type, List<INamedTypeSymbol> sortedTargets
+    )
+    {
+        foreach (INamedTypeSymbol target in sortedTargets)
+        {
+            this._addRelation(
+                type, target, RelationTypeEnum.Association
+            );
+        }
+    }
+    
     // Dependencies
 
     private void _collectDependencies(INamedTypeSymbol type)
@@ -419,7 +427,8 @@ public class RelationsCollector
     {
         SyntaxKind tokenKind = token.Kind();
 
-        bool isIdentifier = tokenKind == SyntaxKind.IdentifierToken;
+        bool isIdentifier =
+            tokenKind == SyntaxKind.IdentifierToken;
 
         string name = token.ValueText;
 

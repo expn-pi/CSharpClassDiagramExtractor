@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-public class DiagramHeader
+﻿public class DiagramHeader
 {
     private string _sourceFolder;
 

@@ -13,11 +13,9 @@ Facts, unless marked:
 ## How to run
 
 Facts, unless marked:
-- In Rider, with two program arguments (Run > Edit Configurations > Program arguments): the folder of the code and the path of the output file, as in `<source folder> <output file>`.
-- The console shows the number of types and of relations.
-- Claude runs the tool in its cloud environment, on its copy of the repository (decision). Since that environment starts empty in each conversation, the .NET 10 SDK is installed again each time, from `builds.dotnet.microsoft.com`, and the packages come from `api.nuget.org`. Both sites are allowed in the author's account, in Configurações > Recursos > Sites permitidos. The permission also covers the Linux VM of the bridge.
-- To test, Claude runs the tool on the C# code of other projects. That code is only data to be processed: this project's job is to generate simplified Mermaid diagrams, not to suggest changes to it (decision).
-- The default is the repository `expn-pi/PANTHEONClient`, on GitHub. PANTHEON, larger and more complex, exists only on the author's computer (fact): to use it, the author connects its folder to the conversation, and Claude copies the `.cs` files to the cloud. Other public projects on GitHub, of the author or of other people, also serve (decision).
+- How to build and run the tool, from a terminal, an IDE or a Claude cloud environment, is in `README.md`.
+- Claude runs the tool in its cloud environment, on its copy of the repository (decision). The sites that the README lists are allowed in the author's account, also in the Linux VM of the bridge.
+- To test, Claude runs the tool on the C# code of other projects, which the author points out. That code is only data to be processed: this project's job is to generate simplified Mermaid diagrams, not to suggest changes to it (decision).
 - In local work, Claude runs the tool in the Linux VM of the bridge. It builds a copy of the code in the session's folder, so that Rider's `bin` and `obj` stay untouched. When the tool reads a git repository in the author's folders, Claude runs it with `GIT_OPTIONAL_LOCKS=0`, so that `git status` does not try to write the index, which would need the delete permission (decision; see Git).
 
 ## The diagram

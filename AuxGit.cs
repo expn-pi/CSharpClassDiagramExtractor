@@ -1,5 +1,4 @@
-﻿using System.IO;
-using System.Diagnostics;
+﻿using System.Diagnostics;
 
 public static class AuxGit
 {
@@ -18,7 +17,8 @@ public static class AuxGit
         return !isEmpty;
     }
 
-    private static string _runGit(string arguments, string folder)
+    private static string
+        _runGit(string arguments, string folder)
     {
         ProcessStartInfo startInfo = new ("git", arguments);
 
