@@ -2,15 +2,14 @@
 
 public struct Relation
 {
-    public INamedTypeSymbol Source;
+    public string Source;
 
-    public INamedTypeSymbol Target;
+    public string Target;
 
     public RelationTypeEnum Type;
 
     public Relation(
-        INamedTypeSymbol source, INamedTypeSymbol target,
-        RelationTypeEnum type
+        string source, string target, RelationTypeEnum type
     )
     {
         this.Source = source;

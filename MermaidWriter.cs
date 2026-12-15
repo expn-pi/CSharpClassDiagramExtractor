@@ -10,20 +10,20 @@ public class MermaidWriter
 
     private List<string> _headerLines;
 
-    private List<INamedTypeSymbol> _types;
+    private List<string> _typesNames;
 
     private List<Relation> _relations;
 
     private string _outputPath;
 
     public MermaidWriter(
-        List<string> headerLines, List<INamedTypeSymbol> types,
+        List<string> headerLines, List<string> typesNames,
         List<Relation> relations, string outputPath
     )
     {
         this._headerLines = headerLines;
 
-        this._types = types;
+        this._typesNames = typesNames;
 
         this._relations = relations;
 
@@ -65,10 +65,8 @@ public class MermaidWriter
     {
         string indent = MermaidWriter.INDENT;
         
-        foreach (INamedTypeSymbol type in this._types)
+        foreach (string typeName in this._typesNames)
         {
-            string typeName = type.Name;
-
             string line = indent + "class " + typeName;
 
             builder.AppendLine(line);
@@ -81,15 +79,11 @@ public class MermaidWriter
 
         foreach (Relation relation in this._relations)
         {
-            INamedTypeSymbol source = relation.Source;
+            string sourceName = relation.Source;
 
-            INamedTypeSymbol target = relation.Target;
+            string targetName = relation.Target;
 
             RelationTypeEnum relationType = relation.Type;
-
-            string sourceName = source.Name;
-
-            string targetName = target.Name;
 
             string arrow = this._getArrow(relationType);
 

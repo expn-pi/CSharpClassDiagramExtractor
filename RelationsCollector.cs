@@ -141,8 +141,13 @@ public class RelationsCollector
 
         if (isProjectType)
         {
+            string sourceName = AuxSymbols.GetDiagramName(source);
+
+            string targetName =
+                AuxSymbols.GetDiagramName(targetDefinition);
+            
             Relation relation =
-                new (source, targetDefinition, relationType);
+                new (sourceName, targetName, relationType);
 
             this._relations.Add(relation);
 
@@ -286,10 +291,17 @@ public class RelationsCollector
 
         sortedTargets.Sort(comparison);
 
+        string sourceName = AuxSymbols.GetDiagramName(type);
+
+        RelationTypeEnum relationType =
+            RelationTypeEnum.Dependency;
+
         foreach (INamedTypeSymbol target in sortedTargets)
         {
+            string targetName = AuxSymbols.GetDiagramName(target);
+
             Relation relation =
-                new (type, target, RelationTypeEnum.Dependency);
+                new (sourceName, targetName, relationType);
 
             this._relations.Add(relation);
         }
