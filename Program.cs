@@ -73,7 +73,7 @@ public class Program
 
     private static void _writeDiagram(
         string outputPath, List<string> headerLines,
-        List<INamedTypeSymbol> types, List<Relation> relations 
+        List<INamedTypeSymbol> types, List<Relation> relations
     )
     {
         bool isDebug = true;
@@ -94,9 +94,9 @@ public class Program
 
             string message =
                 "Program:\tTypes:\t" + typesCount +
-                "\t,\trelations: " + relationsCount;
+                "\t,\trelations:\t" + relationsCount;
 
-            Console.WriteLine(message);    
+            Console.WriteLine(message);
         }
     }
 }

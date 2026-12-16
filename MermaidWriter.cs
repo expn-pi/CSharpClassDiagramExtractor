@@ -1,7 +1,5 @@
 ﻿using System.Text;
 
-using Microsoft.CodeAnalysis;
-
 public class MermaidWriter
 {
     private const string INDENT = "    ";

@@ -1,6 +1,4 @@
-﻿using Microsoft.CodeAnalysis;
-
-public struct Relation
+﻿public struct Relation
 {
     public string Source;
 
