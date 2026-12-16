@@ -25,7 +25,7 @@ Decisions:
 - Relations:
   - generalization: a class inheriting from a class, or an interface from an interface;
   - realization: a class implementing an interface;
-  - association: a field;
+  - association: a field, or an auto-property, through the hidden field that holds its value;
   - dependency: a local variable, a parameter, a created object, a static call or a return type.
 - A dependency is drawn only between two classes with no other relation, since the other relations imply it. A generalization or realization is drawn together with an association, since neither implies the other, as in the Composite pattern.
 - Associations look inside arrays and generic arguments (`List<Foo>`, `Dictionary<string, Foo>`, `UnityEvent<Foo>`).
@@ -84,7 +84,11 @@ Decisions, unless marked:
 - In the author's folder, deleting files requires a permission, asked for once per conversation; git also needs it to delete its own `index.lock`.
 - Claude may commit, with the author's permission, his small changes included (see Git). Claude can push only from its copy in the cloud, so a commit made in the author's folder has to be carried there first (fact).
 - Documentation changes (this file) are made at the end of the conversation, or of a longer stretch of work, since decisions often change along the way. Before writing, Claude shows the Portuguese translation of what it will change.
-- In the documentation phase, Claude generates the Mermaid diagram of the tool's own code again and compares it with the one in `README.md`. The diagrams of the README are updated only when the drawing changes, and not just the commit in its header, or when an error is found in a previous diagram. Claude updates the Mermaid, and the author updates his image, drawn in Visual Paradigm.
+- In the documentation phase, Claude generates the Mermaid diagram of the tool's own code again and compares it with the one in `README.md`. The diagrams of the README are updated only when the drawing changes, or when an error is found in a previous diagram. Claude updates the Mermaid, and the author updates his image, drawn in Visual Paradigm.
+- The Mermaid diagram of the README goes into a commit whose code it shows, usually together with that code, so it always shows the code of the commit it is in. Its copy leaves out the commit line of the header, which the tool, run before that commit, fills with the previous commit and the warning of uncommitted changes. A hash cannot appear in its own commit (fact), so naming the commit would need a later commit of its own, and the squash of the pull requests would change the named commit's hash on the way to `main`.
+- The image may lag behind the Mermaid diagram. The paragraph above it links to the image's history on GitHub and says that the drawing shows the code of the latest commit there, so a lagging image never passes for a current one. A redrawn image goes into a commit whose code it shows, usually together with that code, which keeps the paragraph true.
+- `README.md` describes only what the diagram does differently from a standard UML class diagram, and the tool's limitations, without explaining UML.
+- The limitations are written in two places, the header that `DiagramHeader` writes and the Limitations section of `README.md`, and change together.
 - A task may take several conversations, and while it is being tested it can leave temporary files and changes behind (test outputs, copies, adjustments made while testing). They are not a subject for the conversation: Claude does not point them out or suggest committing, reverting, deleting or documenting them, since they are cleaned up at the end of the task. New files of this kind stay out of Claude's commits, with no mention. When the task really seems finished, Claude suggests a cleanup step, as an exception to not proposing next steps.
 
 ## Scope and simplicity
@@ -161,7 +165,6 @@ Decisions, unless marked:
 ## Pending
 
 - Next tasks, in this order:
-  - the rest of `README.md`, with what the diagram shows and its limitations, and a license;
   - the review of sensitive data and the publication of the repository;
   - checking, from another Claude project of the author, that the instructions of `README.md` work.
 - Inactive preprocessor branches outside classes are ignored, so two versions of the same class, one of them in an inactive branch (`#if`/`#else`), lose the dependencies of the inactive version. Handling this case would require reading the text of each inactive version as code, which other `#if` directives inside it may split.
