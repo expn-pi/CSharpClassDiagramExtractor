@@ -31,7 +31,7 @@ Decisions:
 - Associations look inside arrays and generic arguments (`List<Foo>`, `Dictionary<string, Foo>`, `UnityEvent<Foo>`).
 - Dependencies come from every name of a class of the project written in the code of a class, resolved by Roslyn.
 - In the inactive preprocessor branches, which Roslyn does not compile, the names of classes are found in the text, and become dependencies of the class in which the branch is written. A branch outside any class is ignored. This keeps the factories by platform connected to their implementations.
-- Arrows to a generic class point to its definition, and the names are written without the type parameters. Nested classes are written without the name of the class that contains them.
+- A relation to a generic class points to its definition: `Pool<Bullet>` and `Pool<Enemy>` point to the same box, `Pool`. The names of the classes are written without the type parameters (`Pool`, not `Pool<T>`) and without the class that contains them (`Slot`, not `Inventory.Slot`).
 - The file starts with a comment with the commit of the code read, a warning when its `.cs` files have uncommitted changes, and the limitations of the tool.
 - Types and relations are sorted, so that two versions of the file can be compared as text.
 
@@ -102,6 +102,9 @@ Decisions:
 - A class's methods may have an implicit order of use; do not add handling for misuse.
 - Derived data, such as flags, is precomputed right after the processing that produces it, and kept in sync, instead of being computed on demand, not even in the getter.
 - Each class keeps control of its own data and does the work on it. A common pattern: tell a class to compute, then collect its results through its getters, as each one is needed. The results of a class are collected, through its getters, by the class that holds it, which passes the data on to the others that need it; the helper classes of the same owner do not know each other. Getters of collections preferably return copies.
+- Each class delivers its results in the form that the classes that use them need. Roslyn's types stay among the classes that read the code, and the writing of the diagram receives simple data.
+- `MermaidWriter` receives its data already prepared: strings, lists and structs of strings, and enums of the project. Its role is only to decide how to present them. It does not know Roslyn, so that it does not need to change if the project stops using it, and so that other classes can use it in the future, with low coupling.
+- The name of a class in the diagram comes from a single method of `AuxSymbols`, because the box of a class and the arrows that point to it must use exactly the same name. Recognizing classes in the inactive `#if` branches uses another name: the name as written in the code.
 - Calls go down, events go up: a class calls the objects it holds directly; a part does not know who holds it, and notifies it through an event. Events and asynchronous methods are used only where they are needed.
 - Singletons are welcome, mainly to save processing.
 - Inheritance: a base class has only what all its subclasses use; what only some of them need goes to an object they hold. When a base class needs something that each subclass decides, it asks through a virtual method (Template Method) instead of keeping a copy that the subclasses push to it.
@@ -140,7 +143,7 @@ Decisions, unless marked:
 - Booleans start with `is`, negations included (`isNotNull`, `isNotEmpty`).
 - No properties: getters and setters are methods; for booleans, `GetIsX()`.
 - Success and a value come back together in a tuple, `(bool, T)`.
-- A method that logs starts with a local `bool isDebug = false;`, and its `Console.WriteLine` calls go inside `if (isDebug)`, so that the logs of each method can be turned on alone. Log messages start with the class name.
+- A method that logs starts with a local `bool isDebug`, and its `Console.WriteLine` calls go inside `if (isDebug)`, so that the logs of each method can be turned on and off alone. Log messages start with the class name. The tool's normal output to the console is also a log, with `isDebug` true.
 
 ## Git
 
@@ -157,7 +160,6 @@ Decisions, unless marked:
 ## Pending
 
 - Next tasks, in this order:
-  - refactorings, starting from the author's opinion on the diagrams, which are updated together with the code;
   - the rest of `README.md`, with what the diagram shows and its limitations, and a license;
   - the review of sensitive data and the publication of the repository;
   - checking, from another Claude project of the author, that the instructions of `README.md` work.
