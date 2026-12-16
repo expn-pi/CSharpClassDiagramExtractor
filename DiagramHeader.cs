@@ -81,10 +81,12 @@
 
         this._lines.Add(outsideClassesLine);
 
-        string implicitTypesLine =
-            "- dependencies written only through var or " +
-            "using static are not caught";
+        string unnamedTypesLine =
+            "- a dependency is not caught when neither the " +
+            "class name nor var is written, as in " +
+            "Factory.Create().Run(), extension methods or " +
+            "using static";
 
-        this._lines.Add(implicitTypesLine);
+        this._lines.Add(unnamedTypesLine);
     }
 }

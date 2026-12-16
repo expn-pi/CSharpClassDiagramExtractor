@@ -184,20 +184,39 @@ public class RelationsCollector
         {
             IFieldSymbol field = member as IFieldSymbol;
 
-            bool isDeclaredField =
-                field != null && !field.IsImplicitlyDeclared;
+            bool isField = field != null;
 
-            if (isDeclaredField)
+            if (isField)
             {
-                ITypeSymbol fieldType = field.Type;
-
-                this._collectTypeTargets(fieldType, targets);
+                this._collectFieldTargets(field, targets);
             }
         }
 
         return targets;
     }
     
+    private void _collectFieldTargets(
+        IFieldSymbol field, HashSet<INamedTypeSymbol> targets
+    )
+    {
+        bool isImplicitlyDeclared = field.IsImplicitlyDeclared;
+
+        ISymbol associatedSymbol = field.AssociatedSymbol;
+
+        bool isAutoPropertyField =
+            associatedSymbol is IPropertySymbol;
+
+        bool isAssociationField =
+            !isImplicitlyDeclared || isAutoPropertyField;
+
+        if (isAssociationField)
+        {
+            ITypeSymbol fieldType = field.Type;
+
+            this._collectTypeTargets(fieldType, targets);
+        }
+    }
+
     private void _collectTypeTargets(
         ITypeSymbol typeSymbol, HashSet<INamedTypeSymbol> targets
     )
