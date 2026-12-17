@@ -2,6 +2,11 @@
 
 Starting point for Claude to work on this project.
 
+## Other people's sessions
+
+Decision:
+- This file was written for the author's own sessions with Claude. In anyone else's session, the rules on how to work with the author do not apply, nor those about his environment and his way of working. In that case, Claude replies in the language of the person using it and follows that person's preferences. The decisions of the tool, the engineering principles and the code style still apply.
+
 ## The project
 
 Facts, unless marked:
@@ -164,10 +169,9 @@ Decisions, unless marked:
 
 ## Pending
 
-- Next tasks, in this order:
-  - the review of sensitive data and the publication of the repository;
-  - checking, from another Claude project of the author, that the instructions of `README.md` work.
+- Next task: checking, from another Claude project of the author, that the instructions of `README.md` work.
 - Inactive preprocessor branches outside classes are ignored, so two versions of the same class, one of them in an inactive branch (`#if`/`#else`), lose the dependencies of the inactive version. Handling this case would require reading the text of each inactive version as code, which other `#if` directives inside it may split.
+- In this file, the author's personal rules (how to work with him, his environment and his way of working) are mixed with the project's rules. So other people's sessions with Claude read them too. Separating them is not a priority. Until then, the warning at the start of this file reduces the problem.
 
 ## Maintaining this file
 
