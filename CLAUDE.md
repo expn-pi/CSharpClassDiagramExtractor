@@ -13,7 +13,7 @@ Facts, unless marked:
 - A console tool that reads the C# code of a folder and writes a Mermaid class diagram with its classes, its interfaces and the relations between them.
 - Its priority is Unity projects, but its core is plain C#: what is specific to Unity is little, such as the folders read and the preprocessor branches (decision).
 - It was born to generate the class diagram of PANTHEON, another project of the author, but it does not depend on it. The author sees other uses for it.
-- The author works alone. The repository is `C:\Data\Projects\CSharpClassDiagramExtractor`, on GitHub as `expn-pi/CSharpClassDiagramExtractor`.
+- The author works alone. The repository is `C:\Data\Projects\CSharpClassDiagramExtractor`, on GitHub as `expn-pi/CSharpClassDiagramExtractor`, a public repository.
 
 ## How to run
 
@@ -166,6 +166,8 @@ Decisions, unless marked:
 - In TortoiseGit's commit dialog, new files appear as "unversioned" and usually come unchecked. Check that they are checked (fact).
 - Commit messages are in English. Title: one sentence in the passive voice, with the main change. Body: items with hyphens, where the number of hyphens indicates the level (`-`, `--`, `---`), by class, with the role of each new class and the changes in the existing ones. No pending lists in commit messages; they go in Pending.
 - The title and the description of pull requests follow the rules of the commit messages. The description ends with the lines asked for by the Claude app.
+- On GitHub, only collaborators open pull requests, so that people from outside do not open unwanted pull requests. Claude's pull requests are opened in the author's name, so they are not affected (fact).
+- The `main` branch has no protection rule while the author works alone. The rule would only guard against accidents, and it would prevent fixing `main` with an amend and a force push. With a collaborator, the rule becomes important, and so does requiring pull requests on `main`.
 
 ## Pending
 
