@@ -75,11 +75,17 @@ public class MermaidWriter
     {
         string indent = MermaidWriter.INDENT;
 
-        foreach (Relation relation in this._relations)
-        {
-            string sourceName = relation.Source;
+        List<Relation> sortedRelations = new (this._relations);
 
-            string targetName = relation.Target;
+        Comparison<Relation> comparison = this._compareRelations;
+
+        sortedRelations.Sort(comparison);
+
+        foreach (Relation relation in sortedRelations)
+        {
+            string firstName = this._getFirstName(relation);
+
+            string secondName = this._getSecondName(relation);
 
             RelationTypeEnum relationType = relation.Type;
 
@@ -87,10 +93,100 @@ public class MermaidWriter
 
             string line =
                 indent +
-                sourceName + " " + arrow + " " + targetName;
+                firstName + " " + arrow + " " + secondName;
 
             builder.AppendLine(line);
         }
+    }
+
+    private int _compareRelations(
+        Relation relation, Relation otherRelation
+    )
+    {
+        string firstName = this._getFirstName(relation);
+
+        string otherFirstName = this._getFirstName(otherRelation);
+
+        int firstNamesComparison =
+            String.CompareOrdinal(firstName, otherFirstName);
+
+        RelationTypeEnum relationType = relation.Type;
+
+        RelationTypeEnum otherRelationType = otherRelation.Type;
+
+        int typeIndex = (int)relationType;
+
+        int otherTypeIndex = (int)otherRelationType;
+
+        int typesComparison = typeIndex.CompareTo(otherTypeIndex);
+
+        string secondName = this._getSecondName(relation);
+
+        string otherSecondName =
+            this._getSecondName(otherRelation);
+
+        int secondNamesComparison =
+            String.CompareOrdinal(secondName, otherSecondName);
+
+        bool isDifferentFirstName = firstNamesComparison != 0;
+
+        bool isDifferentType = typesComparison != 0;
+
+        if (isDifferentFirstName)
+        {
+            return firstNamesComparison;
+        }
+        else if (isDifferentType)
+        {
+            return typesComparison;
+        }
+        else
+        {
+            return secondNamesComparison;
+        }
+    }
+
+    private string _getFirstName(Relation relation)
+    {
+        RelationTypeEnum relationType = relation.Type;
+
+        bool isBaseFirst = this._getIsBaseFirst(relationType);
+
+        if (isBaseFirst)
+        {
+            return relation.Target;
+        }
+        else
+        {
+            return relation.Source;
+        }
+    }
+
+    private string _getSecondName(Relation relation)
+    {
+        RelationTypeEnum relationType = relation.Type;
+
+        bool isBaseFirst = this._getIsBaseFirst(relationType);
+
+        if (isBaseFirst)
+        {
+            return relation.Source;
+        }
+        else
+        {
+            return relation.Target;
+        }
+    }
+
+    private bool _getIsBaseFirst(RelationTypeEnum relationType)
+    {
+        bool isGeneralization =
+            relationType == RelationTypeEnum.Generalization;
+
+        bool isRealization =
+            relationType == RelationTypeEnum.Realization;
+
+        return isGeneralization || isRealization;
     }
 
     private string _getArrow(RelationTypeEnum relationType)
@@ -99,11 +195,11 @@ public class MermaidWriter
         {
             case RelationTypeEnum.Generalization:
 
-                return "--|>";
+                return "<|--";
 
             case RelationTypeEnum.Realization:
 
-                return "..|>";
+                return "<|..";
 
             case RelationTypeEnum.Association:
 
